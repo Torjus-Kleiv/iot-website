@@ -2,24 +2,642 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>My Website</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script>document.documentElement.classList.add('js');</script>
+    <title>Office Security — IoT &amp; Cyber Security</title>
+    <meta name="description" content="Three sensors on a Raspberry Pi, one TLS-only MQTT broker, and a Docker stack that turns a quiet office into a live security feed. A self-hosted deployment, documented end to end." />
+    <meta name="theme-color" content="#f6f3ea" />
+    <meta name="color-scheme" content="light" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Office Security — IoT &amp; Cyber Security" />
+    <meta property="og:description" content="A sense → publish → store → watch build log: Pi sensors, MQTTS on 8883, MongoDB, Streamlit. Honest security gaps included." />
+    <meta property="og:image" content="assets/dashboard.png" />
+    <meta property="og:site_name" content="Office Security" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
-    <header>
-      <h1>Welcome to My Website</h1>
-      <p>A simple starter HTML, CSS, and JavaScript project.</p>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <div class="progress" aria-hidden="true"><span class="progress__bar" id="progressBar"></span></div>
+
+    <header class="site-header" id="siteHeader">
+      <div class="site-header__inner">
+        <a class="wordmark" href="#top" aria-label="Office Security, back to top">
+          <span class="wordmark__name">OFFICE SECURITY</span>
+          <span class="wordmark__sub">IOT · NODE 01</span>
+        </a>
+
+        <nav class="site-nav" aria-label="Report sections">
+          <a href="#introduction" data-nav="introduction">Intro</a>
+          <a href="#methods" data-nav="methods">Methods</a>
+          <a href="#dashboard" data-nav="dashboard">Results</a>
+          <a href="#security" data-nav="security">Discussion</a>
+          <a href="#summary" data-nav="summary">Summary</a>
+          <a href="#ai-use" data-nav="ai-use">Use of AI</a>
+          <a href="#references" data-nav="references" aria-label="References">Refs</a>
+        </nav>
+
+        <div class="site-header__end">
+          <span class="watch"><span class="watch__dot" aria-hidden="true"></span> WATCHING</span>
+          <button class="menu-toggle" id="menuToggle" type="button" aria-expanded="false" aria-controls="mobileNav">MENU</button>
+        </div>
+      </div>
+
+      <nav class="mobile-nav" id="mobileNav" aria-label="Report sections" hidden>
+        <a href="#introduction" data-nav="introduction"><span>01</span> Introduction</a>
+        <a href="#methods" data-nav="methods"><span>02</span> Methods</a>
+        <a href="#dashboard" data-nav="dashboard"><span>03</span> Results</a>
+        <a href="#security" data-nav="security"><span>04</span> Discussion</a>
+        <a href="#summary" data-nav="summary"><span>05</span> Summary</a>
+        <a href="#ai-use" data-nav="ai-use"><span>06</span> Use of AI</a>
+        <a href="#references" data-nav="references"><span>07</span> References</a>
+      </nav>
     </header>
 
-    <main>
-      <button id="clickMe">Click me</button>
-      <p id="message"></p>
+    <main id="main">
+      <!-- 00 / HERO -->
+      <section class="hero grid-bg" id="top" aria-labelledby="hero-title">
+        <div class="hero__glow" aria-hidden="true"></div>
+        <div class="container hero__inner">
+          <div class="hero__copy">
+            <p class="eyebrow reveal">IOT &amp; CYBER SECURITY · SELF-HOSTED DEPLOYMENT</p>
+            <h1 id="hero-title" class="hero__title reveal" style="--i:1">
+              <span class="outline">OFFICE</span>
+              <span class="solid">SECURITY</span>
+            </h1>
+            <p class="hero__deck reveal" style="--i:2">Keep your office safe from intruders</p>
+
+            <dl class="title-meta reveal" style="--i:3" aria-label="Report details">
+              <div><dt>Author</dt><dd>Torjus Isaksen Kleiv</dd></div>
+              <div><dt>Field</dt><dd>IoT &amp; Cyber Security</dd></div>
+              <div><dt>Date</dt><dd>December 2026</dd></div>
+            </dl>
+
+            <div class="stats reveal" style="--i:4" aria-label="System at a glance">
+              <div class="stat"><span class="stat__num">03</span><span class="stat__label">sensors</span></div>
+              <div class="stat"><span class="stat__num">01</span><span class="stat__label">Raspberry Pi</span></div>
+              <div class="stat"><span class="stat__num">04</span><span class="stat__label">containers</span></div>
+              <div class="stat"><span class="stat__num">00</span><span class="stat__label">cloud services</span></div>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- 01 / INTRODUCTION -->
+      <section class="section section--system grid-bg" id="introduction" aria-labelledby="introduction-title">
+        <div class="container">
+          <nav class="toc reveal" aria-label="Report contents">
+            <span class="mono dim">CONTENTS</span>
+            <ol>
+              <li><a href="#introduction"><span>01</span> Introduction</a></li>
+              <li><a href="#methods"><span>02</span> Methods</a></li>
+              <li><a href="#dashboard"><span>03</span> Results</a></li>
+              <li><a href="#security"><span>04</span> Discussion</a></li>
+              <li><a href="#summary"><span>05</span> Summary</a></li>
+              <li><a href="#ai-use"><span>06</span> Use of AI</a></li>
+              <li><a href="#references"><span>07</span> References</a></li>
+            </ol>
+          </nav>
+
+          <header class="section__head reveal">
+            <p class="kicker" id="introduction-title">01 / INTRODUCTION</p>
+            <p class="section__intro">Office Security is a self-hosted monitoring system, using sensors connected to a Raspberry Pi and a laptop. The laptop runs four docker containers: one for the Mosquitto broker, one for the Python subscriber, one for MongoDB, and one for the Streamlit dashboard.</p>
+            <p class="demo-jump reveal"><a href="#walkthrough">▶ Watch the full walkthrough</a></p>
+          </header>
+
+          <div class="system__layout">
+            <div class="system__sticky">
+              <div class="flow-panel panel--ticks">
+                <div class="flow-panel__head">
+                  <span>The signal path, from sensors to the dashboard</span>
+                </div>
+                <div class="flow" role="group" aria-label="Signal path stages, each selectable">
+                  <button class="flow__node" type="button" data-node="sense" aria-pressed="true" aria-controls="step-sense"><span class="flow__num">01</span><span class="flow__name">SENSORS</span><span class="flow__meta">TC-74 · IR · button <span class="flow__tag flow__tag--host">PI</span></span></button>
+                  <div class="flow__wire" aria-hidden="true"><span></span></div>
+                  <button class="flow__node" type="button" data-node="publish" aria-pressed="false" aria-controls="step-publish"><span class="flow__num">02</span><span class="flow__name">RASPBERRY PI</span><span class="flow__meta">publisher · Python <span class="flow__tag flow__tag--host">PI</span></span></button>
+                  <div class="flow__wire flow__wire--label" aria-hidden="true"><span></span><em>MQTTS :8883 / QoS 2</em></div>
+                  <button class="flow__node" type="button" data-node="broker" aria-pressed="false" aria-controls="step-broker"><span class="flow__num">03</span><span class="flow__name">MOSQUITTO 2</span><span class="flow__meta">TLS only · authenticated <span class="flow__tag">DOCKER</span></span></button>
+                  <div class="flow__wire flow__wire--label" aria-hidden="true"><span></span><em>MQTTS :8883 / QoS 2</em></div>
+                  <button class="flow__node" type="button" data-node="subscriber" aria-pressed="false" aria-controls="step-subscriber"><span class="flow__num">04</span><span class="flow__name">SUBSCRIBER</span><span class="flow__meta">Python · paho-mqtt <span class="flow__tag">DOCKER</span></span></button>
+                  <div class="flow__wire" aria-hidden="true"><span></span></div>
+                  <button class="flow__node" type="button" data-node="mongo" aria-pressed="false" aria-controls="step-mongo"><span class="flow__num">05</span><span class="flow__name">MONGODB</span><span class="flow__meta">iot.messages · UTC <span class="flow__tag">DOCKER</span></span></button>
+                  <div class="flow__wire" aria-hidden="true"><span></span></div>
+                  <button class="flow__node" type="button" data-node="watch" aria-pressed="false" aria-controls="step-watch"><span class="flow__num">06</span><span class="flow__name">STREAMLIT Dashboard</span><span class="flow__meta">localhost:8501 <span class="flow__tag">DOCKER</span></span></button>
+                </div>
+              </div>
+            </div>
+
+            <div class="steps" aria-live="polite">
+              <article class="step reveal is-active" id="step-sense" data-step="sense">
+                <p class="step__index">01 / SENSE</p>
+                <p>The Pi samples the TC-74 every five seconds. Door and button run on their own threads and publish only when something changes.</p>
+                <ul class="chips"><li>I²C 0x48</li><li>5 s loop</li><li>edge-triggered</li></ul>
+              </article>
+              <article class="step reveal" id="step-publish" data-step="publish" hidden>
+                <p class="step__index">02 / PUBLISH</p>
+                <p>Each reading becomes a small JSON payload and goes to Mosquitto over TLS on port 8883. The Eclipse Paho™ MQTT Python Client<a class="cite" href="#ref-4" aria-label="Reference 4">[4]</a> is the publisher, it verifies the broker's certificate and hostname, then authenticates with a password. QoS 2: exactly once<a class="cite" href="#ref-3" aria-label="Reference 3">[3]</a>.</p>
+                <ul class="chips"><li>MQTTS</li><li>:8883</li><li>QoS 2</li><li>TLS</li></ul>
+              </article>
+              <article class="step reveal" id="step-broker" data-step="broker" hidden>
+                <p class="step__index">03 / BROKER</p>
+                <p>Mosquitto validates the TLS connection, checks the client against the CA, and requires a password before accepting a publish. It holds the QoS 2 handshake until the message is acknowledged.</p>
+                <ul class="chips"><li>Mosquitto 2</li><li>TLS</li><li>password auth</li><li>QoS 2</li></ul>
+              </article>
+              <article class="step reveal" id="step-subscriber" data-step="subscriber" hidden>
+                <p class="step__index">04 / SUBSCRIBE</p>
+                <p>The Eclipse Paho™ MQTT Python Client<a class="cite" href="#ref-4" aria-label="Reference 4">[4]</a> is the subscriber, it receives the topics over the same TLS connection, verifies the CA, parses each JSON payload and writes one document per message to MongoDB.</p>
+                <ul class="chips"><li>paho-mqtt</li><li>JSON parse</li><li>per topic</li></ul>
+              </article>
+              <article class="step reveal" id="step-mongo" data-step="mongo" hidden>
+                <p class="step__index">05 / STORE</p>
+                <p>MongoDB<a class="cite" href="#ref-5" aria-label="Reference 5">[5]</a> keeps one document per message in <code>iot.messages</code>: topic, QoS, parsed payload and receive time in UTC.</p>
+                <ul class="chips"><li>MongoDB 7</li><li>iot.messages</li><li>UTC</li></ul>
+              </article>
+              <article class="step reveal" id="step-watch" data-step="watch" hidden>
+                <p class="step__index">06 / WATCH</p>
+                <p>Streamlit<a class="cite" href="#ref-6" aria-label="Reference 6">[6]</a> reads Mongo every five seconds. It queries each topic separately so a door event is always detected.</p>
+                <ul class="chips"><li>Streamlit</li><li>5 s refresh</li><li>per-topic queries</li></ul>
+              </article>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- 02 / METHODS -->
+      <section class="section section--pipeline grid-bg" id="methods" aria-labelledby="materials-title">
+        <div class="container">
+          <header class="section__head reveal">
+            <p class="kicker">02 / METHODS · MATERIALS</p>
+            <h2 id="materials-title" class="section__title">Hardware</h2>
+            <p class="section__intro">A temperature sensor, IR sensor, and a button, all connected to a Raspberry Pi. The Pi is connected to a laptop over hotspot.</p>
+          </header>
+
+          <div class="bom-grid">
+            <article class="bom-card reveal">
+              <div class="bom-card__head"><span>01</span><span>BRAIN / PUBLISHER</span></div>
+              <figure>
+                <img src="assets/hardware-raspberry-pi.png" width="498" height="374" loading="lazy" decoding="async" alt="Raspberry Pi 3 Model B circuit board" />
+              </figure>
+              <h3>Raspberry Pi 3 Model B</h3>
+              <dl class="specs">
+                <div><dt>Interface</dt><dd>Wi-Fi, I²C, GPIO</dd></div>
+                <div><dt>Stack</dt><dd>Python 3 + paho-mqtt</dd></div>
+                <div><dt>Job</dt><dd>Read sensors, build JSON, publish over TLS</dd></div>
+                <div><dt>Network</dt><dd>The only device on the hotspot</dd></div>
+              </dl>
+            </article>
+
+            <article class="bom-card reveal" style="--i:1">
+              <div class="bom-card__head"><span>02</span><span>I²C / 0x48</span></div>
+              <figure>
+                <img src="assets/hardware-temp-sensor.png" width="180" height="455" loading="lazy" decoding="async" alt="TC-74 temperature sensor in a TO-220 package" />
+              </figure>
+              <h3>TC-74 temperature sensor</h3>
+              <dl class="specs">
+                <div><dt>Reading</dt><dd>Integer °C</dd></div>
+                <div><dt>Bus</dt><dd>I²C1, SDA/SCL</dd></div>
+                <div><dt>Cadence</dt><dd>Every 5 s</dd></div>
+                <div><dt>Field</dt><dd><code>temperature</code></dd></div>
+              </dl>
+            </article>
+
+            <article class="bom-card reveal" style="--i:2">
+              <div class="bom-card__head"><span>03</span><span>DOOR BEAM</span></div>
+              <figure>
+                <img src="assets/hardware-ir-sensor.png" width="699" height="238" loading="lazy" decoding="async" alt="Blue Flying Fish infrared obstacle detector module" />
+              </figure>
+              <h3>Flying Fish IR obstacle detector</h3>
+              <dl class="specs">
+                <div><dt>Signal</dt><dd>Digital high/low</dd></div>
+                <div><dt>Beam broken</dt><dd><code>door_open</code></dd></div>
+                <div><dt>Default</dt><dd>Normally open</dd></div>
+                <div><dt>Publish</dt><dd>On state change <code>event</code></dd></div>
+              </dl>
+            </article>
+
+            <article class="bom-card reveal">
+              <div class="bom-card__head"><span>04</span><span>MANUAL EVENT</span></div>
+              <figure>
+                <img src="assets/hardware-button.png" width="182" height="217" loading="lazy" decoding="async" alt="Tactile push button with a round cap" />
+              </figure>
+              <h3>Push button</h3>
+              <dl class="specs">
+                <div><dt>Signal</dt><dd>Digital input</dd></div>
+                <div><dt>Press</dt><dd>Event</dd></div>
+                <div><dt>Trigger</dt><dd>Edge-triggered</dd></div>
+                <div><dt>Publish</dt><dd>On trigger <code>event</code></dd></div>
+              </dl>
+            </article>
+
+            <article class="bom-card reveal" style="--i:1">
+              <div class="bom-card__head"><span>05</span><span>DOCKER HOST</span></div>
+              <figure>
+                <img src="assets/hardware-laptop.png" width="905" height="587" loading="lazy" decoding="async" alt="Acer laptop with a dark screen" />
+              </figure>
+              <h3>Windows laptop</h3>
+              <dl class="specs">
+                <div><dt>Hotspot</dt><dd><code>192.168.137.1</code></dd></div>
+                <div><dt>Containers</dt><dd>broker, subscriber, mongo, dashboard</dd></div>
+                <div><dt>Exposure</dt><dd>Only 8883 exposed</dd></div>
+                <div><dt>Job</dt><dd>Receives, stores, visualises</dd></div>
+              </dl>
+            </article>
+
+            <article class="bom-card bom-card--note reveal" style="--i:2">
+              <p class="bom-card__note-label">ASSEMBLY NOTE</p>
+              <p>The Pi runs the publisher. The laptop runs everything else. The two are joined by one hotspot and one authenticated, encrypted connection.</p>
+              <span class="bom-card__stamp">BENCH 02 / VERIFIED</span>
+            </article>
+          </div>
+
+          <div class="wiring panel--ticks reveal">
+            <div class="wiring__head">
+              <span class="mono">LOGICAL WIRING</span>
+              <span class="mono dim">FIG. 02</span>
+            </div>
+            <svg class="wiring__svg" viewBox="0 0 960 360" role="img" aria-label="Logical wiring diagram: a Raspberry Pi connects to a TC-74 over I2C1 SDA and SCL, to an IR sensor and a push button through GPIO inputs, with 3V3 and GND rails shared across modules.">
+              <defs>
+                <style>
+                  .wbox { fill: #f6f3ea; stroke: #cdc6b5; stroke-width: 1; }
+                  .wtitle { fill: #24281d; font: 500 15px 'IBM Plex Mono', monospace; letter-spacing: .06em; }
+                  .wmeta { fill: #636756; font: 400 11px 'IBM Plex Mono', monospace; }
+                  .wlabel { fill: #a3431f; font: 500 11px 'IBM Plex Mono', monospace; letter-spacing: .05em; }
+                  .wline { stroke: #8d927e; stroke-width: 1.5; fill: none; }
+                  .wline--hot { stroke: #556b3f; }
+                  .wdot { fill: #24281d; }
+                </style>
+              </defs>
+              <rect class="wbox" x="24" y="96" width="220" height="148" rx="2" />
+              <text class="wtitle" x="46" y="130">RASPBERRY PI 3B</text>
+              <text class="wmeta" x="46" y="154">GPIO · I²C1 · 3V3 · GND</text>
+              <text class="wmeta" x="46" y="176">publisher / Python</text>
+              <circle class="wdot" cx="244" cy="148" r="3" />
+              <circle class="wdot" cx="244" cy="188" r="3" />
+              <circle class="wdot" cx="244" cy="216" r="3" />
+              <circle class="wdot" cx="244" cy="234" r="3" />
+
+              <rect class="wbox" x="666" y="36" width="270" height="76" rx="2" />
+              <text class="wtitle" x="690" y="68">TC-74</text>
+              <text class="wmeta" x="690" y="90">I²C address 0x48 · integer °C</text>
+
+              <rect class="wbox" x="666" y="140" width="270" height="76" rx="2" />
+              <text class="wtitle" x="690" y="172">IR OBSTACLE DETECTOR</text>
+              <text class="wmeta" x="690" y="194">digital out · beam broken = open</text>
+
+              <rect class="wbox" x="666" y="244" width="270" height="76" rx="2" />
+              <text class="wtitle" x="690" y="276">PUSH BUTTON</text>
+              <text class="wmeta" x="690" y="298">digital in · edge-triggered</text>
+
+              <path class="wline wline--hot" d="M244 148 H470 V60 H666" />
+              <path class="wline wline--hot" d="M244 188 H500 V82 H666" />
+              <text class="wlabel" x="396" y="52">I²C1 SDA / SCL</text>
+
+              <path class="wline" d="M244 216 H566 V178 H666" />
+              <text class="wlabel" x="486" y="208">GPIO IN</text>
+
+              <path class="wline" d="M244 234 H606 V282 H666" />
+              <text class="wlabel" x="486" y="252">GPIO IN</text>
+
+              <path class="wline" d="M120 244 V330 H630" stroke-dasharray="4 5" />
+              <path class="wline" d="M630 330 V90 M630 90 H666 M630 195 H666 M630 305 H666" stroke-dasharray="4 5" />
+              <circle class="wdot" cx="120" cy="244" r="2.5" />
+              <circle class="wdot" cx="630" cy="90" r="2.5" />
+              <circle class="wdot" cx="630" cy="195" r="2.5" />
+              <text class="wlabel" x="120" y="352">3V3 / GND</text>
+            </svg>
+          </div>
+
+          <header class="section__head section__head--sub reveal">
+            <p class="kicker">02 / METHODS · SIGNAL PATH</p>
+            <h2 id="signal-path-title" class="section__title">From sensor read to dashboard query</h2>
+            <p class="section__intro">A reading becomes a JSON payload on the Pi, published to Mosquitto using TLS, is parsed by the subscriber and stored in MongoDB. The dashboard queries each topic separately, and the dashboard displays the data.</p>
+          </header>
+
+          <div class="stack-map reveal">
+            <div class="stack-map__head">
+              <p class="kicker kicker--inline">STACK MAP</p>
+            </div>
+            <div class="table-wrap">
+              <table aria-label="Stack map">
+                <thead><tr><th scope="col">Component</th><th scope="col">Host</th><th scope="col">Language / stack</th><th scope="col">Job</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">Publisher</th><td>Raspberry Pi 3B</td><td>Python 3 · paho-mqtt</td><td>Read sensors, build JSON, publish MQTTS</td></tr>
+                  <tr><th scope="row">Broker</th><td>Docker container</td><td>Eclipse Mosquitto 2 (C)<a class="cite" href="#ref-2" aria-label="Reference 2">[2]</a></td><td>TLS + password auth; configured, not application code</td></tr>
+                  <tr><th scope="row">Subscriber</th><td>Docker container</td><td>Python 3 · paho-mqtt · pymongo</td><td>Verify CA, insert one document per message</td></tr>
+                  <tr><th scope="row">Database</th><td>Docker container</td><td>MongoDB 7</td><td>Store <code>iot.messages</code></td></tr>
+                  <tr><th scope="row">Dashboard</th><td>Docker container</td><td>Python 3 · Streamlit · pandas</td><td>Dashboard at <code>127.0.0.1:8501</code></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="code-viewer reveal">
+            <div class="code-viewer__bar">
+              <span class="code-viewer__path"><span class="code-viewer__dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="mono">office-security / src</span></span>
+              <span class="mono dim">PYTHON 3 · EXCERPTS</span>
+            </div>
+            <div class="tabs" role="tablist" aria-label="Pipeline code excerpts">
+              <button type="button" role="tab" id="tab-read" aria-controls="panel-read" aria-selected="true" tabindex="0" data-tab="read"><span>01</span> READ</button>
+              <button type="button" role="tab" id="tab-publish" aria-controls="panel-publish" aria-selected="false" tabindex="-1" data-tab="publish"><span>02</span> PUBLISH</button>
+              <button type="button" role="tab" id="tab-store" aria-controls="panel-store" aria-selected="false" tabindex="-1" data-tab="store"><span>03</span> STORE</button>
+              <button type="button" role="tab" id="tab-watch" aria-controls="panel-watch" aria-selected="false" tabindex="-1" data-tab="watch"><span>04</span> WATCH</button>
+            </div>
+
+            <div class="tabpanel" role="tabpanel" id="panel-read" aria-labelledby="tab-read" tabindex="0" data-panel="read">
+              <div class="tabpanel__head"><span class="mono"><span class="lang-tag">PY</span>publisher/main.py · read + publish</span><button class="copy-btn" type="button" data-copy="code-read" data-label="01 READ">COPY</button></div>
+              <div class="code-editor"><span class="code-editor__gutter" aria-hidden="true"></span><pre class="code"><code id="code-read">def read_temperature():
+    try:
+        buf = bytearray(1)
+        i2c.readfrom_into(0x48, buf)
+        return int(buf[0])
+    except Exception as exc:
+        print(f"sensor read failed: {exc}")
+        return None
+
+def publish_temperature():
+    temp = read_temperature()
+    if temp is None:
+        time.sleep(5)
+        return
+    payload = {
+        "device": "rpi3b",
+        "temperature": temp,
+        "unit": "C",
+        "timestamp": time.time(),
+    }
+    client.publish("sensors/office/temperature", json.dumps(payload), qos=2)</code></pre></div>
+            </div>
+
+            <div class="tabpanel" role="tabpanel" id="panel-publish" aria-labelledby="tab-publish" tabindex="0" data-panel="publish" hidden>
+              <div class="tabpanel__head"><span class="mono"><span class="lang-tag">PY</span>publisher/main.py · MQTTS client</span><button class="copy-btn" type="button" data-copy="code-publish" data-label="02 PUBLISH">COPY</button></div>
+              <div class="code-editor"><span class="code-editor__gutter" aria-hidden="true"></span><pre class="code"><code id="code-publish">client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id="rpi3b-sensor")
+client.username_pw_set(BROKER_USER, BROKER_PASS)
+client.tls_set(ca_certs=CA_CERT, tls_version=ssl.PROTOCOL_TLS_CLIENT)
+client.connect(BROKER_IP, 8883, keepalive=30)
+client.loop_start()</code></pre></div>
+            </div>
+
+            <div class="tabpanel" role="tabpanel" id="panel-store" aria-labelledby="tab-store" tabindex="0" data-panel="store" hidden>
+              <div class="tabpanel__head"><span class="mono"><span class="lang-tag">PY</span>subscriber/subscriber.py · insert</span><button class="copy-btn" type="button" data-copy="code-store" data-label="03 STORE">COPY</button></div>
+              <div class="code-editor"><span class="code-editor__gutter" aria-hidden="true"></span><pre class="code"><code id="code-store">doc = {
+    "topic": msg.topic,
+    "qos": msg.qos,
+    "payload": _parse_payload(msg.payload),
+    "received_at": datetime.now(timezone.utc),
+}
+_collection().insert_one(doc)</code></pre></div>
+            </div>
+
+            <div class="tabpanel" role="tabpanel" id="panel-watch" aria-labelledby="tab-watch" tabindex="0" data-panel="watch" hidden>
+              <div class="tabpanel__head"><span class="mono"><span class="lang-tag">PY</span>dashboard/dashboard.py · queries</span><button class="copy-btn" type="button" data-copy="code-watch" data-label="04 WATCH">COPY</button></div>
+              <div class="code-editor"><span class="code-editor__gutter" aria-hidden="true"></span><pre class="code"><code id="code-watch">temperature_docs = fetch_documents(TEMPERATURE_ROWS, TOPIC_TEMPERATURE)
+door_docs = fetch_documents(DOOR_FETCH_MULTIPLIER * DOOR_EVENTS, TOPIC_DOOR)
+button_docs = fetch_documents(BUTTON_PRESSES, TOPIC_BUTTON)</code></pre></div>
+            </div>
+          </div>
+
+          <div class="pipeline__lower">
+            <div class="handshake panel--ticks reveal">
+              <p class="kicker kicker--inline">MQTT QoS 2 HANDSHAKE</p>
+              <ol class="handshake__steps">
+                <li><span>01</span> PUBLISH</li>
+                <li><span>02</span> PUBREC</li>
+                <li><span>03</span> PUBREL</li>
+                <li><span>04</span> PUBCOMP</li>
+              </ol>
+              <p>MQTT QoS 2 delivers each message exactly once between client and broker<a class="cite" href="#ref-3" aria-label="Reference 3">[3]</a>. Increases robustness by ensuring messages are delivered reliably.</p>
+            </div>
+            <div class="payloads reveal" style="--i:1">
+              <p class="kicker kicker--inline">PAYLOAD SHAPES</p>
+              <article class="payload">
+                <div class="payload__meta"><code>sensors/office/temperature</code><span>every 5 s</span></div>
+                <code class="payload__json">{"device":"rpi3b","temperature":22,"unit":"C","timestamp":1729082698.2}</code>
+              </article>
+              <article class="payload">
+                <div class="payload__meta"><code>sensors/office/door</code><span>on change</span></div>
+                <code class="payload__json">{"device":"rpi3b","event":"door_open"}</code>
+              </article>
+              <article class="payload">
+                <div class="payload__meta"><code>sensors/office/button</code><span>on press</span></div>
+                <code class="payload__json">{"device":"rpi3b","event":"button_pressed"}</code>
+              </article>
+            </div>
+          </div>
+        
+        </div>
+      </section>
+
+      <!-- 03 / RESULTS -->
+      <section class="section section--dashboard grid-bg" id="dashboard" aria-labelledby="dashboard-title">
+        <div class="hero__glow" aria-hidden="true"></div>
+        <div class="container">
+          <header class="section__head reveal">
+            <p class="kicker">03 / RESULTS · DASHBOARD</p>
+            <h2 id="dashboard-title" class="section__title">The Office Security Dashboard</h2>
+            <p class="section__intro">A Streamlit dashboard written in Python reads the same MongoDB collection and displays the temperature over time, the door state, and the button held status.</p>
+            <ul class="chips dashboard__stack reveal" aria-label="Dashboard stack">
+              <li>Python 3</li><li>Streamlit</li><li>pymongo</li><li>pandas</li><li>127.0.0.1:8501</li>
+            </ul>
+          </header>
+
+          <div class="browser reveal">
+            <div class="browser__bar">
+              <span class="browser__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="browser__address"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="11" width="14" height="9" rx="1"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg> localhost:8501</span>
+              <span class="browser__meta mono dim">STREAMLIT / LOCAL</span>
+            </div>
+            <div class="browser__screen">
+              <img src="assets/dashboard.png" width="1863" height="886" loading="lazy" decoding="async" alt="Streamlit dashboard titled Office Security showing a temperature reading of 22 °C, an open door state, button last held 2 days 0 hours ago, and a temperature-over-time line chart" />
+              <span class="marker" style="--x:1.8%; --y:28.5%" aria-hidden="true">1</span>
+              <span class="marker" style="--x:1.8%; --y:51%" aria-hidden="true">2</span>
+              <span class="marker" style="--x:1.8%; --y:90.4%" aria-hidden="true">3</span>
+              <span class="marker" style="--x:33.6%; --y:28.5%" aria-hidden="true">4</span>
+              <span class="marker" style="--x:64.9%; --y:28.5%" aria-hidden="true">5</span>
+            </div>
+          </div>
+
+          <ol class="callouts reveal">
+            <li><span>01</span><p><strong>Temperature</strong> Displays the current temperature.</p></li>
+            <li><span>02</span><p><strong>Temperature history (°C)</strong> Shows a chart of the newest 50 readings plotted over time.</p></li>
+            <li><span>03</span><p><strong>Min / avg / max</strong> shows some stats under the chart: minimum, mean and maximum of the 50 readings.</p></li>
+            <li><span>04</span><p><strong>Door</strong> Shows the IR detector reading, indicating that the door is OPEN while the beam is broken, and CLOSED once it is restored.</p></li>
+            <li><span>05</span><p><strong>Button</strong> Shows when the button was last held.</p></li>
+          </ol>
+
+          <p class="unit-note reveal"><span class="mono">UNIT</span> Temperature is °C end to end</p>
+        </div>
+      </section>
+
+      <!-- 04 / DISCUSSION -->
+      <section class="section section--security" id="security" aria-labelledby="security-title">
+        <div class="container">
+          <header class="section__head reveal">
+            <p class="kicker">04 / DISCUSSION · SECURITY</p>
+            <h2 id="security-title" class="section__title">Security Discussion</h2>
+            <p class="section__intro">Since this is an office monitor on a shared hotspot, a potential attacker is someone that can access the hotspot or the room physically.</p>
+          </header>
+
+          <div class="compare reveal" id="compare" data-state="hardened">
+            <div class="compare__head">
+              <div>
+                <p class="kicker kicker--inline">NAIVE BASELINE / THIS BUILD</p>
+              </div>
+              <div class="segmented" role="group" aria-label="Comparison state">
+                <button type="button" id="secNaive" data-security-toggle="naive" aria-controls="compare" aria-pressed="false">NAIVE BASELINE</button>
+                <button type="button" id="secHardened" data-security-toggle="hardened" aria-controls="compare" aria-pressed="true">THIS BUILD</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="compare__table" aria-label="Security controls comparison">
+                <thead><tr><th scope="col">Control</th><th scope="col">Current state</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">Transport</th><td data-naive="Plaintext MQTT :1883" data-hardened="MQTTS :8883 · full chain + hostname verification">MQTTS :8883 · full chain + hostname verification</td></tr>
+                  <tr><th scope="row">Clients</th><td data-naive="Anonymous allowed" data-hardened="Password required for every client">Password required for every client</td></tr>
+                  <tr><th scope="row">Secrets</th><td data-naive="Hard-coded in the repo" data-hardened="Random 32-byte password in .env · TLS keys kept out of the repo">Random 32-byte password in .env · TLS keys kept out of the repo</td></tr>
+                  <tr><th scope="row">Exposure</th><td data-naive="Broker on 0.0.0.0" data-hardened="Broker on the hotspot only · Mongo + dashboard on 127.0.0.1">Broker on the hotspot only · Mongo + dashboard on 127.0.0.1</td></tr>
+                  <tr><th scope="row">MQTT Delivery</th><td data-naive="Fire-and-forget" data-hardened="QoS 2 + JSON parsing">QoS 2 + JSON parsing</td></tr>
+                  <tr><th scope="row">Mounts</th><td data-naive="Read-write" data-hardened="Config, secrets, certs mounted read-only">Config, secrets, certs mounted read-only</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="compare__summary" id="secSummary" aria-live="polite">All six baseline weaknesses closed. The remaining gaps are listed below.</p>
+          </div>
+
+          <aside class="callout reveal">
+            <span class="callout__tag">EXPOSURE</span>
+            <p>Only port 8883 is reachable from the hotspot. MongoDB (27017) and the dashboard (8501) are bound to <code>127.0.0.1</code> so no intruders can reach them.</p>
+          </aside>
+
+          <div class="gaps reveal">
+            <div class="gaps__head">
+              <p class="kicker kicker--inline">KNOWN GAPS</p>
+            </div>
+            <div class="gaps__list">
+              <details>
+                <summary><span class="sev sev--high">HIGH</span> No MQTT ACLs</summary>
+                <p>Every authenticated user can publish and subscribe to everything. The Pi and the subscriber share one account.</p>
+                <p class="fix"><span class="mono">FIX</span> Split users and ACL the Pi to its own topics.</p>
+              </details>
+              <details>
+                <summary><span class="sev sev--high">HIGH</span> MongoDB has no authentication</summary>
+                <p>Anything that reaches 27017 can read the history.</p>
+                <p class="fix"><span class="mono">FIX</span> Root user + <code>authSource=admin</code>, drop the published port, use the Docker network.</p>
+              </details>
+              <details>
+                <summary><span class="sev sev--medium">MEDIUM</span> No watchdog</summary>
+                <p>If the Pi loses power, the system has no way to detect this failure.</p>
+                <p class="fix"><span class="mono">FIX</span> Heartbeat topic + alert when a topic goes silent.</p>
+              </details>
+              <details>
+                <summary><span class="sev sev--medium">MEDIUM</span> No mutual TLS</summary>
+                <p>Currently uses password authentication only. No client certificates are used currently.</p>
+                <p class="fix"><span class="mono">FIX</span> Client certs + CRL.</p>
+              </details>
+              <details>
+                <summary><span class="sev sev--low">LOW</span> Dashboard has no authentication</summary>
+                <p>Safe while bound to localhost, not safe if it is running on a public network.</p>
+                <p class="fix"><span class="mono">FIX</span> Auth layer or a TLS reverse proxy, or just keep it local.</p>
+              </details>
+            </div>
+          </div>
+
+          <div class="gaps discussion-more reveal">
+            <div class="gaps__head">
+              <p class="kicker kicker--inline">DISCUSSION / BEYOND SECURITY</p>
+            </div>
+            <div class="discussion-more__grid">
+              <article>
+                <h4>The IR detector</h4>
+                <p>The IR detector is normally open, meaning that if someone tries to tamper with it, the system will possibly be able to detect the tampering.</p>
+              </article>
+              <article>
+                <h4>Docker</h4>
+                <p>Using docker containers for deployment simplifies the setup and ensures the system is running. By configuring the containers to restart automatically, we are able to improve uptime. It also makes it easier if we were to move the system to the cloud.</p>
+              </article>
+              <article>
+                <h4>MQTT QoS</h4>
+                <p>The system uses MQTT with Quality of Service (QoS) 2 to ensure reliable message delivery. This way, if a message is lost during transmission a new one is sent to the broker.</p>
+              </article>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 05 / SUMMARY -->
+      <section class="section section--summary grid-bg" id="summary" aria-labelledby="summary-title">
+        <div class="container">
+          <p class="kicker reveal">05 / SUMMARY</p>
+          <h2 id="summary-title" class="summary__title reveal" style="--i:1"><span>Summary</span><span class="outline"></span></h2>
+          <p class="summary__text reveal" style="--i:3">A system that keeps the office secure was successfully implemented, using three sensors, a Raspberry Pi and a laptop. Temperature, door status and button presses are measured on the Raspberry Pi and sent over MQTT to MongoDB on the laptop and the dashboard fetches and displays the state of the office.</p>
+          <p class="summary__text reveal" style="--i:4">Further work includes a heartbeat topic so a sensor that fails can be distinguished from a closed door, and per-device certificates and ACLs so each device can only reach its own topics.</p>
+          <figure class="demo demo--video reveal" id="walkthrough">
+            <div class="demo__head">
+              <span class="mono">DEMO / WALKTHROUGH</span>
+              <span class="mono dim">PANOPTO · 16:9</span>
+            </div>
+            <div class="demo__frame">
+              <iframe src="https://usn.cloud.panopto.eu/Panopto/Pages/Embed.aspx?id=e29459ca-444c-4b2b-93f4-b4e80125ed70&amp;autoplay=false&amp;offerviewer=true&amp;showtitle=true&amp;showbrand=true&amp;captions=false&amp;interactivity=all" title="IoT and Pi walkthrough (Panopto)" allowfullscreen allow="autoplay"></iframe>
+            </div>
+          </figure>
+          <a class="btn btn--primary reveal" style="--i:5" href="#top">BACK TO TOP <span aria-hidden="true">↑</span></a>
+        </div>
+      </section>
+      <!-- 06 / USE OF AI -->
+      <section class="section section--system" id="ai-use" aria-labelledby="ai-use-title">
+        <div class="container">
+          <header class="section__head reveal">
+            <p class="kicker">06 / USE OF AI</p>
+            <h2 id="ai-use-title" class="section__title">Use of AI</h2>
+            <p class="section__intro">AI assistants were used while making this website. They helped draft, review code, and suggest layout and accessibility improvements.</p>
+          </header>
+
+          <div class="table-wrap reveal">
+            <table aria-label="Use of AI in this project">
+              <thead><tr><th scope="col">Area</th><th scope="col">Involvement</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Tools</th><td>OpenCode was used to assist with code generation and review.</td></tr>
+                <tr><th scope="row">Scope</th><td>HTML, CSS and JavaScript of this site</a>.</td></tr>
+                <tr><th scope="row">Verification</th><td>Code was run and reviewed before deployment. No AI output was accepted unread.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 07 / REFERENCES -->
+      <section class="section section--references" id="references" aria-labelledby="references-title">
+        <div class="container">
+          <header class="section__head reveal">
+            <p class="kicker">07 / REFERENCES</p>
+            <h2 id="references-title" class="section__title">Sources and further reading</h2>
+            <p class="section__intro">External documentation and packages used while building the system.</p>
+          </header>
+          <ol class="refs reveal">
+            <li id="ref-1"><span class="refs__num">[1]</span><p>Raspberry Pi Foundation. <a href="https://www.raspberrypi.com/documentation/computers/raspberry-pi.html" target="_blank" rel="noopener noreferrer">Raspberry Pi hardware documentation</a>.</p></li>
+            <li id="ref-2"><span class="refs__num">[2]</span><p>Eclipse Foundation. <a href="https://mosquitto.org/documentation/" target="_blank" rel="noopener noreferrer">Eclipse Mosquitto documentation</a>.</p></li>
+            <li id="ref-3"><span class="refs__num">[3]</span><p>OASIS. <a href="https://docs.oasis-open.org/mqtt/mqtt/v3.1.1/os/mqtt-v3.1.1-os.html" target="_blank" rel="noopener noreferrer">MQTT Version 3.1.1 specification</a>.</p></li>
+            <li id="ref-4"><span class="refs__num">[4]</span><p>Eclipse Foundation. <a href="https://eclipse.dev/paho/files/paho.mqtt.python/html/" target="_blank" rel="noopener noreferrer">Eclipse Paho MQTT Python client</a>.</p></li>
+            <li id="ref-5"><span class="refs__num">[5]</span><p>MongoDB, Inc. <a href="https://www.mongodb.com/docs/" target="_blank" rel="noopener noreferrer">MongoDB documentation</a>.</p></li>
+            <li id="ref-6"><span class="refs__num">[6]</span><p>Streamlit. <a href="https://docs.streamlit.io/" target="_blank" rel="noopener noreferrer">Streamlit documentation</a>.</p></li>
+            <li id="ref-7"><span class="refs__num">[7]</span><p>Docker, Inc. <a href="https://docs.docker.com/compose/" target="_blank" rel="noopener noreferrer">Docker Compose documentation</a>.</p></li>
+          </ol>
+        </div>
+      </section>
+
     </main>
 
-    <footer>
-      <p>&copy; 2026 My Website</p>
+    <footer class="site-footer">
+      <div class="container site-footer__inner">
+        <p><span class="mono dim">BUILT WITH</span> paho-mqtt · Mosquitto · MongoDB · Streamlit · Docker</p>
+        <p class="site-footer__code">IOT &amp; CYBER SECURITY · OFFICE SECURITY · <span data-year>2026</span></p>
+      </div>
     </footer>
+
+    <a class="back-to-top" id="backToTop" href="#top" aria-label="Back to top">↑<span class="mono"> TOP</span></a>
+    <div class="copy-toast" id="copyToast" role="status" aria-live="polite"></div>
 
     <script src="script.js"></script>
   </body>
